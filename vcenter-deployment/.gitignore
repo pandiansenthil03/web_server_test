@@ -1,0 +1,15 @@
+# Local secrets and generated installer JSON (contains passwords)
+config/deploy.env
+config/*.env
+!config/examples/
+config/generated/
+
+# Installer output
+logs/
+*.log
+
+# Editor / OS noise
+.DS_Store
+*.swp
+.idea/
+.vscode/

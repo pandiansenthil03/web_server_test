@@ -1,0 +1,78 @@
+---
+# Ansible wrapper around the VCSA CLI deployment scripts in this repo.
+# Runs on localhost (or a jump host that can reach ESXi / the appliance network).
+#
+# Example:
+#   ansible-playbook ansible/deploy-vcsa.yml \
+#     -e env_file=config/deploy.env \
+#     -e precheck_only=false
+
+- name: Deploy VMware vCenter Server Appliance
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars:
+    vcenter_repo_root: "{{ playbook_dir | dirname }}"
+    env_file: "{{ vcenter_repo_root }}/config/deploy.env"
+    precheck_only: false
+    skip_precheck: false
+    run_validate: true
+    validate_timeout: 600
+
+  tasks:
+    - name: Assert deploy.env exists
+      ansible.builtin.stat:
+        path: "{{ env_file }}"
+      register: deploy_env
+      failed_when: not deploy_env.stat.exists
+
+    - name: Generate VCSA JSON configuration
+      ansible.builtin.command:
+        cmd: "{{ vcenter_repo_root }}/scripts/generate-config.sh --env {{ env_file }}"
+      register: generated
+      changed_when: true
+
+    - name: Show generated JSON path
+      ansible.builtin.debug:
+        msg: "Generated config: {{ generated.stdout_lines | last }}"
+
+    - name: Run deployment precheck only
+      when: precheck_only | bool
+      ansible.builtin.command:
+        cmd: >-
+          {{ vcenter_repo_root }}/scripts/deploy.sh
+          --env {{ env_file }}
+          --json {{ generated.stdout_lines | last }}
+          --precheck-only
+      register: precheck
+      changed_when: false
+
+    - name: Deploy VCSA
+      when: not (precheck_only | bool)
+      ansible.builtin.command:
+        cmd: >-
+          {{ vcenter_repo_root }}/scripts/deploy.sh
+          --env {{ env_file }}
+          --json {{ generated.stdout_lines | last }}
+          {% if skip_precheck | bool %}--skip-precheck{% endif %}
+      register: deploy
+      changed_when: true
+
+    - name: Validate vCenter endpoints
+      when:
+        - not (precheck_only | bool)
+        - run_validate | bool
+      ansible.builtin.command:
+        cmd: >-
+          {{ vcenter_repo_root }}/scripts/validate.sh
+          --env {{ env_file }}
+          --timeout {{ validate_timeout }}
+      register: validate
+      changed_when: false
+
+    - name: Deployment summary
+      ansible.builtin.debug:
+        msg: >-
+          VCSA workflow complete.
+          Mode={{ 'precheck' if (precheck_only | bool) else 'deploy' }}.
+          Config={{ generated.stdout_lines | last }}.

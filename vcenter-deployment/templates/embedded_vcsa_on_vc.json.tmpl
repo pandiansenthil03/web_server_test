@@ -1,0 +1,43 @@
+{
+  "__version": "2.13.0",
+  "__comments": "Generated template: embedded vCenter Server Appliance on an existing vCenter.",
+  "new_vcsa": {
+    "vc": {
+      "hostname": "{{TARGET_VC_HOSTNAME}}",
+      "username": "{{TARGET_VC_USERNAME}}",
+      "password": "{{TARGET_VC_PASSWORD}}",
+      "deployment_network": "{{DEPLOYMENT_NETWORK}}",
+      "datacenter": ["{{TARGET_DATACENTER}}"],
+      "datastore": "{{DATASTORE}}",
+      "target": ["{{TARGET_CLUSTER_OR_HOST}}"]
+    },
+    "appliance": {
+      "thin_disk_mode": {{THIN_DISK_MODE}},
+      "deployment_option": "{{DEPLOYMENT_OPTION}}",
+      "name": "{{APPLIANCE_NAME}}"
+    },
+    "network": {
+      "ip_family": "{{IP_FAMILY}}",
+      "mode": "{{NETWORK_MODE}}",
+      "system_name": "{{VCSA_FQDN}}",
+      "ip": "{{VCSA_IP}}",
+      "prefix": "{{VCSA_PREFIX}}",
+      "gateway": "{{VCSA_GATEWAY}}",
+      "dns_servers": {{DNS_SERVERS_JSON}}
+    },
+    "os": {
+      "password": "{{VCSA_ROOT_PASSWORD}}",
+      "ntp_servers": "{{NTP_SERVERS}}",
+      "ssh_enable": {{SSH_ENABLE}}
+    },
+    "sso": {
+      "password": "{{SSO_PASSWORD}}",
+      "domain_name": "{{SSO_DOMAIN}}"
+    }
+  },
+  "ceip": {
+    "settings": {
+      "ceip_enabled": {{CEIP_ENABLED}}
+    }
+  }
+}
